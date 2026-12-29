@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Генплан города (30 000 жителей), развязка грузового терминала и ТПУ — v5</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f4f6f9;
+    color: #1e293b;
+    line-height: 1.5;
+    padding: 24px;
+  }
+  .container {
+    max-width: 1300px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+  }
+  header {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 24px 32px;
+    border-bottom: 4px solid #3b82f6;
+  }
+  header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  header p {
+    font-size: 14px;
+    color: #cbd5e1;
+  }
+  .section-header {
+    padding: 22px 32px 12px 32px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+  }
+  .section-header h2 {
+    font-size: 19px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 4px;
+  }
+  .section-header p {
+    font-size: 13.5px;
+    color: #475569;
+  }
+  .controls-bar {
+    background: #f8fafc;
+    padding: 14px 32px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .controls-bar span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    margin-right: 6px;
+  }
+  .filter-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .filter-btn:hover {
+    background: #f1f5f9;
+  }
+  .filter-btn.active {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .map-wrapper {
+    padding: 20px;
+    background: #eef2f6;
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }
+  svg {
+    width: 100%;
+    max-width: 1220px;
+    height: auto;
+    background: #f6f8f4;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+  .layer-dimmed {
+    opacity: 0.12 !important;
+    transition: opacity 0.25s ease;
+  }
+  .layer-normal {
+    opacity: 1;
+    transition: opacity 0.25s ease;
+  }
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 20px;
+    padding: 20px 32px 28px 32px;
+    background: #ffffff;
+  }
+  .card {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 18px 20px;
+    background: #f8fafc;
+  }
+  .card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #0f172a;
+  }
+  .card ul {
+    list-style: none;
+    font-size: 13.5px;
+    color: #334155;
+  }
+  .card li {
+    margin-bottom: 8px;
+    padding-left: 14px;
+    position: relative;
+  }
+  .card li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: #64748b;
+    font-weight: bold;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #fff;
+  }
+  .footer-note {
+    padding: 16px 32px;
+    background: #f1f5f9;
+    border-top: 1px solid #e2e8f0;
+    font-size: 13px;
+    color: #475569;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Генплан города (~30 000 жителей), вынесенный грузовой двор и обновлённый ТПУ</h1>
+    <p>Концепция для плоского мира Minecraft 1.20.1 (Create): расширенная застройка, 3 автобусных маршрута (включая сквозной №3) и полная изоляция грузового терминала от пассажирского ТПУ</p>
+  </header>
+
+  <div class="controls-bar">
+    <span>Подсветить слой на генплане:</span>
+    <button class="filter-btn active" onclick="setLayer('all', this)">Все слои</button>
+    <button class="filter-btn" onclick="setLayer('rail', this)"><span class="dot" style="background:#1e293b;"></span>Сквозная ж/д + Грузовой двор</button>
+    <button class="filter-btn" onclick="setLayer('tram', this)"><span class="dot" style="background:#e11d48;"></span>Промтрамвай (2 пути + рампа)</button>
+    <button class="filter-btn" onclick="setLayer('bus1', this)"><span class="dot" style="background:#2563eb;"></span>Автобус №1</button>
+    <button class="filter-btn" onclick="setLayer('bus2', this)"><span class="dot" style="background:#16a34a;"></span>Автобус №2</button>
+    <button class="filter-btn" onclick="setLayer('bus3', this)"><span class="dot" style="background:#9333ea;"></span>Автобус №3 (Сквозной)</button>
+  </div>
+
+  <!-- СХЕМА 1: ОБЩИЙ ГЕНПЛАН ГОРОДА НА 30 000 ЖИТЕЛЕЙ -->
+  <div class="map-wrapper">
+    <svg viewBox="0 0 1240 820" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="sanitaryZone" width="12" height="12" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="12" stroke="#fca5a5" stroke-width="2" />
+        </pattern>
+        <pattern id="farmStripes" width="16" height="16" patternTransform="rotate(-25 0 0)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="16" stroke="#fde047" stroke-width="5" />
+        </pattern>
+      </defs>
+
+      <!-- 1. ПРИРОДНЫЙ ЛАНДШАФТ И ВОДА (ПЛОСКИЙ МИР С ИСКУССТВЕННЫМ РЕЛЬЕФОМ) -->
+      <path d="M 0,0 L 1240,0 L 1240,185 Q 1020,165 880,105 Q 680,60 440,85 Q 220,105 0,70 Z" fill="#dce8d5" />
+      <text x="620" y="38" font-size="13" font-weight="600" fill="#5c7852" text-anchor="middle" letter-spacing="2">ЛЕСОПАРКОВАЯ ЗОНА И ХОЛМЫ НА ГОРИЗОНТЕ (WORLDEDIT)</text>
+
+      <!-- Судоходная река с портовой бухтой и прудом-охладителем -->
+      <path d="M 0,655 Q 260,640 480,685 T 900,695 L 965,455 Q 1050,405 1180,425 L 1240,425 L 1240,735 L 945,735 Q 690,750 470,725 T 0,695 Z" fill="#bae6fd" />
+      <rect x="975" y="375" width="235" height="110" rx="18" fill="#7dd3fc" stroke="#38bdf8" stroke-width="2" />
+      <text x="1092" y="470" font-size="11" font-weight="700" fill="#0369a1" text-anchor="middle">ПРУД-ОХЛАДИТЕЛЬ АЭС</text>
+      <text x="310" y="680" font-size="12" font-weight="700" fill="#0284c7" text-anchor="middle" letter-spacing="3">СУДОХОДНАЯ РЕКА</text>
+
+      <!-- 2. ПРИГОРОДЫ -->
+      <!-- Деревня Заречье (Запад) -->
+      <g transform="translate(20, 200)">
+        <rect x="0" y="0" width="132" height="82" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 3" />
+        <text x="66" y="24" font-size="12" font-weight="700" fill="#92400e" text-anchor="middle">Деревня «Заречье»</text>
+        <text x="66" y="42" font-size="10.5" fill="#b45309" text-anchor="middle">Станция Заречье</text>
+        <text x="66" y="58" font-size="10" fill="#78350f" text-anchor="middle">Конечная ж/д (Запад)</text>
+      </g>
+
+      <!-- Агрокомплекс и Фермы (Юго-Запад) -->
+      <g transform="translate(24, 480)">
+        <rect x="0" y="0" width="175" height="115" rx="10" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5" />
+        <rect x="8" y="8" width="159" height="99" rx="6" fill="url(#farmStripes)" opacity="0.5" />
+        <text x="87" y="30" font-size="12" font-weight="700" fill="#854d0e" text-anchor="middle">АГРОКОМПЛЕКС</text>
+        <text x="87" y="48" font-size="10.5" fill="#713f12" text-anchor="middle">Поля, теплицы, элеватор</text>
+        <text x="87" y="64" font-size="9.5" font-weight="600" fill="#854d0e" text-anchor="middle">Грузовой тупик ж/д</text>
+      </g>
+
+      <!-- 3. ГОРОД НА 30 000 ЖИТЕЛЕЙ (РАСШИРЕННАЯ ПЛАНИРОВКА: 7 РАЙОНОВ) -->
+      <g>
+        <rect x="235" y="92" width="535" height="535" rx="22" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2" />
+        <text x="502" y="80" font-size="15" font-weight="800" fill="#0f172a" text-anchor="middle">ГОРОД (~30 000 ЖИТЕЛЕЙ)</text>
+
+        <!-- Западный жилмассив (Новый район под 30 тыс. жителей) -->
+        <rect x="252" y="110" width="150" height="96" rx="10" fill="#cbd5e1" stroke="#64748b" stroke-width="1" />
+        <text x="327" y="134" font-size="11.5" font-weight="700" fill="#1e293b" text-anchor="middle">Западный жилмассив</text>
+        <text x="327" y="150" font-size="10" fill="#475569" text-anchor="middle">Ул. Западная, лицей,</text>
+        <text x="327" y="164" font-size="10" fill="#475569" text-anchor="middle">кварталы таунхаусов</text>
+
+        <!-- Северный спальный микрорайон -->
+        <rect x="418" y="110" width="162" height="96" rx="10" fill="#cbd5e1" stroke="#64748b" stroke-width="1" />
+        <text x="499" y="134" font-size="11.5" font-weight="700" fill="#1e293b" text-anchor="middle">Северный микрорайон</text>
+        <text x="499" y="150" font-size="10" fill="#475569" text-anchor="middle">Ул. Сосновая, парк,</text>
+        <text x="499" y="164" font-size="10" fill="#475569" text-anchor="middle">многоквартирные дома</text>
+
+        <!-- Восточный район (Проспект Энергетиков) -->
+        <rect x="596" y="110" width="158" height="96" rx="10" fill="#cbd5e1" stroke="#64748b" stroke-width="1" />
+        <text x="675" y="134" font-size="11.5" font-weight="700" fill="#1e293b" text-anchor="middle">Восточный район</text>
+        <text x="675" y="150" font-size="10" fill="#475569" text-anchor="middle">Пр-т Энергетиков,</text>
+        <text x="675" y="164" font-size="10" fill="#475569" text-anchor="middle">квартал атомщиков</text>
+
+        <!-- Новый деловой и спортивный квартал (Западнее центра, южнее ж/д) -->
+        <rect x="252" y="335" width="145" height="135" rx="10" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.2" />
+        <text x="324" y="362" font-size="11.5" font-weight="700" fill="#4c1d95" text-anchor="middle">Парк и Стадион</text>
+        <text x="324" y="378" font-size="10" fill="#5b21b6" text-anchor="middle">Дворец спорта,</text>
+        <text x="324" y="392" font-size="10" fill="#5b21b6" text-anchor="middle">университетский</text>
+        <text x="324" y="406" font-size="10" fill="#5b21b6" text-anchor="middle">кампус, сквер</text>
+
+        <!-- Исторический центр и Ратушная площадь -->
+        <rect x="412" y="335" width="162" height="135" rx="10" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5" />
+        <text x="493" y="362" font-size="12" font-weight="700" fill="#9a3412" text-anchor="middle">Исторический центр</text>
+        <text x="493" y="379" font-size="10" fill="#7c2d12" text-anchor="middle">Ратушная пл.,</text>
+        <text x="493" y="393" font-size="10" fill="#7c2d12" text-anchor="middle">городской рынок,</text>
+        <text x="493" y="407" font-size="10" fill="#7c2d12" text-anchor="middle">торговые ряды</text>
+
+        <!-- Речной порт и Набережная (Юго-Запад города) -->
+        <rect x="252" y="520" width="150" height="86" rx="8" fill="#bae6fd" stroke="#0284c7" stroke-width="1.2" />
+        <text x="327" y="544" font-size="11.5" font-weight="700" fill="#0369a1" text-anchor="middle">Речной порт и Наб.</text>
+        <text x="327" y="560" font-size="9.5" fill="#075985" text-anchor="middle">Пристань, бульвар Речной</text>
+
+        <!-- Южный квартал и Больничный городок -->
+        <rect x="418" y="520" width="166" height="86" rx="8" fill="#cbd5e1" stroke="#64748b" stroke-width="1" />
+        <text x="501" y="544" font-size="11.5" font-weight="700" fill="#1e293b" text-anchor="middle">Южный и Больница</text>
+        <text x="501" y="560" font-size="9.5" fill="#475569" text-anchor="middle">Ул. Больничная, медцентр</text>
+
+        <!-- Городское АТП (Расширено под 3 маршрута) -->
+        <rect x="598" y="520" width="156" height="86" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2" />
+        <text x="676" y="544" font-size="11.5" font-weight="700" fill="#1e40af" text-anchor="middle">Городское АТП</text>
+        <text x="676" y="560" font-size="9.5" fill="#1d4ed8" text-anchor="middle">Парк на 6–8 автобусов</text>
+      </g>
+
+      <!-- 4. ВЫНЕСЕННЫЙ ГРУЗОВОЙ ТЕРМИНАЛ (ПЕРЕГРУЗОЧНЫЙ ДВОР Ж/Д <-> ПРОМТРАМВАЙ) -->
+      <!-- Расположен между городом и заводом: грузовые поезда НЕ заходят в пассажирский ТПУ! -->
+      <g transform="translate(805, 195)">
+        <rect x="0" y="0" width="165" height="92" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+        <text x="82" y="22" font-size="11.5" font-weight="800" fill="#92400e" text-anchor="middle">ГРУЗОВОЙ ТЕРМИНАЛ</text>
+        <text x="82" y="38" font-size="10" font-weight="700" fill="#b45309" text-anchor="middle">«Восточная-Товарная»</text>
+        <text x="82" y="54" font-size="9.5" fill="#78350f" text-anchor="middle">Вынесен за пределы ТПУ!</text>
+        <text x="82" y="68" font-size="9.5" fill="#78350f" text-anchor="middle">Рампа Ж/Д &harr; Промтрамвай</text>
+        <text x="82" y="81" font-size="9" font-weight="600" fill="#92400e" text-anchor="middle">(не мешает кольцам)</text>
+      </g>
+
+      <!-- ПРОМЗОНА: ЗАВОД И ТРАМВАЙНОЕ ДЕПО -->
+      <g transform="translate(835, 355)">
+        <rect x="0" y="0" width="135" height="135" rx="10" fill="#e5e7eb" stroke="#4b5563" stroke-width="2" />
+        <text x="67" y="26" font-size="13" font-weight="800" fill="#1f2937" text-anchor="middle">ЗАВОД</text>
+        <text x="67" y="43" font-size="10.5" fill="#374151" text-anchor="middle">Машиностроение /</text>
+        <text x="67" y="57" font-size="10.5" fill="#374151" text-anchor="middle">переработка руды</text>
+        <rect x="12" y="72" width="111" height="50" rx="6" fill="#fecdd3" stroke="#e11d48" stroke-width="1" />
+        <text x="67" y="90" font-size="10" font-weight="700" fill="#9f1239" text-anchor="middle">Трамвайное депо</text>
+        <text x="67" y="103" font-size="9" fill="#881337" text-anchor="middle">2 пути + груз. парк</text>
+      </g>
+
+      <!-- АЭС И САНИТАРНАЯ ЗОНА -->
+      <g transform="translate(1010, 130)">
+        <rect x="-15" y="-15" width="215" height="205" rx="16" fill="url(#sanitaryZone)" stroke="#f87171" stroke-width="1.5" stroke-dasharray="6 4" />
+        <rect x="8" y="12" width="172" height="150" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2.2" />
+        <text x="94" y="38" font-size="14.5" font-weight="800" fill="#991b1b" text-anchor="middle">АЭС (2 ЭНЕРГОБЛОКА)</text>
+        <text x="94" y="58" font-size="10.5" fill="#7f1d1d" text-anchor="middle">Реакторный зал, машзал,</text>
+        <text x="94" y="73" font-size="10.5" fill="#7f1d1d" text-anchor="middle">градирни и ОРУ (ЛЭП)</text>
+        <rect x="20" y="92" width="148" height="52" rx="6" fill="#ffffff" stroke="#dc2626" stroke-width="1.2" />
+        <text x="94" y="113" font-size="10.5" font-weight="700" fill="#b91c1c" text-anchor="middle">КПП и Кольцо «АЭС»</text>
+        <text x="94" y="128" font-size="9.5" fill="#991b1b" text-anchor="middle">Конечная промтрамвая</text>
+      </g>
+
+      <!-- Деревня Юго-Восточная -->
+      <g transform="translate(1015, 735)">
+        <rect x="0" y="0" width="175" height="68" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 3" />
+        <text x="87" y="24" font-size="12" font-weight="700" fill="#92400e" text-anchor="middle">Деревня «Дубровка»</text>
+        <text x="87" y="42" font-size="10.5" fill="#b45309" text-anchor="middle">Станция Дубровка (Восток)</text>
+        <text x="87" y="57" font-size="9.5" fill="#78350f" text-anchor="middle">Конечная электрички</text>
+      </g>
+
+      <!-- 5. ТРАНСПОРТНЫЕ ЛИНИИ -->
+
+      <!-- СЛОЙ 1: СКВОЗНАЯ ЖЕЛЕЗНАЯ ДОРОГА + ОТДЕЛЬНЫЙ ГРУЗОВОЙ ОБХОД -->
+      <g id="layer-rail" class="layer-normal">
+        <!-- Главный пассажирский ход ж/д (через ТПУ и далее на мост) -->
+        <path d="M 86,268 L 785,268 L 805,295 L 805,710 L 975,768 L 1015,768" 
+              fill="none" stroke="#1e293b" stroke-width="5.5" stroke-linejoin="round" />
+        <path d="M 86,268 L 785,268 L 805,295 L 805,710 L 975,768 L 1015,768" 
+              fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 8" stroke-linejoin="round" />
+
+        <!-- ОТДЕЛЬНЫЙ ГРУЗОВОЙ ПУТЬ Ж/Д (уходит в вынесенный терминал "Восточная-Товарная" ДО моста, не заходя в ТПУ!) -->
+        <path d="M 755,268 L 780,235 L 805,235" fill="none" stroke="#b45309" stroke-width="4" stroke-dasharray="6 3" />
+
+        <!-- Грузовое ответвление на Агрокомплекс -->
+        <path d="M 180,268 L 180,480" fill="none" stroke="#334155" stroke-width="3.5" stroke-dasharray="6 3" />
+        <text x="172" y="375" font-size="10" font-weight="700" fill="#1e293b" text-anchor="end">Грузовая ветка</text>
+        <text x="172" y="388" font-size="10" fill="#334155" text-anchor="end">на элеватор</text>
+
+        <!-- Грузовое ответвление на Завод -->
+        <path d="M 805,415 L 835,415" fill="none" stroke="#334155" stroke-width="3.5" stroke-dasharray="6 3" />
+        <text x="795" y="565" font-size="10" font-weight="700" fill="#1e293b" text-anchor="end">Ж/д мост</text>
+        <text x="795" y="578" font-size="10" fill="#334155" text-anchor="end">через реку</text>
+
+        <circle cx="86" cy="268" r="6" fill="#ffffff" stroke="#1e293b" stroke-width="3" />
+        <circle cx="1015" cy="768" r="6" fill="#ffffff" stroke="#1e293b" stroke-width="3" />
+
+        <rect x="135" y="236" width="92" height="20" rx="4" fill="#1e293b" />
+        <text x="181" y="250" font-size="9.5" font-weight="700" fill="#ffffff" text-anchor="middle">СКВОЗНАЯ Ж/Д</text>
+      </g>
+
+      <!-- СЛОЙ 2: ДВУХПУТНЫЙ ПРОМЫШЛЕННЫЙ ТРАМВАЙ (Чистое кольцо в ТПУ + грузовая ветка в вынесенный терминал!) -->
+      <g id="layer-tram" class="layer-normal">
+        <!-- Основной двухпутный ход: Кольцо ТПУ (чистое!) -> Путепровод над ж/д -> Завод -> АЭС -->
+        <path d="M 736,356 L 775,356 L 845,302 L 1025,252" 
+              fill="none" stroke="#e11d48" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M 736,364 L 779,364 L 849,310 L 1025,260" 
+              fill="none" stroke="#e11d48" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+
+        <!-- ГРУЗОВОЕ ОТВЕТВЛЕНИЕ ТРАМВАЯ В ВЫНЕСЕННЫЙ ТЕРМИНАЛ (вместо ТПУ!) -->
+        <path d="M 885,302 L 885,287" fill="none" stroke="#be123c" stroke-width="3.5" stroke-dasharray="5 3" />
+
+        <!-- Грузовое ответвление трамвая в депо/склад завода -->
+        <path d="M 885,310 L 885,355" fill="none" stroke="#be123c" stroke-width="3" stroke-dasharray="5 3" />
+
+        <!-- Путепровод трамвая над ж/д (X=805, Y=338) -->
+        <circle cx="805" cy="338" r="10" fill="#ffffff" stroke="#e11d48" stroke-width="2" />
+        <line x1="798" y1="344" x2="812" y2="332" stroke="#e11d48" stroke-width="4.5" />
+
+        <!-- Остановка трамвая у Завода -->
+        <rect x="915" y="274" width="14" height="22" rx="3" fill="#ffffff" stroke="#e11d48" stroke-width="2" />
+        <text x="922" y="266" font-size="9.5" font-weight="700" fill="#be123c" text-anchor="middle">Ост. «Заводская»</text>
+
+        <!-- Чистое разворотное кольцо у ТПУ -->
+        <circle cx="732" cy="360" r="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="3" />
+      </g>
+
+      <!-- СЛОЙ 3: АВТОБУС №1 (Синий: Восточный район -> Северный микрорайон -> Ж/д переезд -> ТПУ) -->
+      <g id="layer-bus1" class="layer-normal">
+        <path d="M 715,185 L 715,216 L 460,216 L 460,185 M 586,216 L 586,382 L 610,382" 
+              fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+
+        <circle cx="715" cy="185" r="4.5" fill="#ffffff" stroke="#2563eb" stroke-width="2.5" />
+        <circle cx="460" cy="185" r="4.5" fill="#ffffff" stroke="#2563eb" stroke-width="2.5" />
+        <circle cx="586" cy="216" r="4.5" fill="#ffffff" stroke="#2563eb" stroke-width="2.5" />
+
+        <!-- Переезд через ж/д -->
+        <rect x="576" y="259" width="20" height="18" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+        <line x1="586" y1="259" x2="586" y2="277" stroke="#2563eb" stroke-width="3.5" />
+        <line x1="578" y1="268" x2="594" y2="268" stroke="#1e293b" stroke-width="2.5" />
+
+        <text x="499" y="180" font-size="9" font-weight="700" fill="#1d4ed8" text-anchor="middle">Авт. №1 (Север — Восток — ТПУ)</text>
+      </g>
+
+      <!-- СЛОЙ 4: АВТОБУС №2 (Зеленый: Агрокомплекс -> Речной порт -> Больница -> ТПУ) -->
+      <g id="layer-bus2" class="layer-normal">
+        <path d="M 155,565 L 220,565 L 220,495 L 586,495 L 586,400 L 610,400" 
+              fill="none" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+
+        <circle cx="155" cy="565" r="4.5" fill="#ffffff" stroke="#16a34a" stroke-width="2.5" />
+        <circle cx="325" cy="495" r="4.5" fill="#ffffff" stroke="#16a34a" stroke-width="2.5" />
+        <circle cx="500" cy="495" r="4.5" fill="#ffffff" stroke="#16a34a" stroke-width="2.5" />
+
+        <text x="415" y="487" font-size="9" font-weight="700" fill="#15803d" text-anchor="middle">Авт. №2 (Ферма — Порт — Больница — ТПУ)</text>
+      </g>
+
+      <!-- СЛОЙ 5: АВТОБУС №3 (Фиолетовый — НОВЫЙ СКВОЗНОЙ МАРШРУТ ЧЕРЕЗ ВЕСЬ ГОРОД) -->
+      <g id="layer-bus3" class="layer-normal">
+        <!-- Западный жилмассив -> Переезд/Путепровод Запад -> Парк/Стадион -> Исторический центр -> ТПУ -> Южный/АТП -->
+        <path d="M 295,185 L 295,226 L 405,226 L 405,435 L 586,435 L 586,418 L 610,418 M 586,435 L 586,580 L 675,580" 
+              fill="none" stroke="#9333ea" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+
+        <!-- Остановки Авт 3 -->
+        <circle cx="295" cy="185" r="4.5" fill="#ffffff" stroke="#9333ea" stroke-width="2.5" />
+        <circle cx="405" cy="365" r="4.5" fill="#ffffff" stroke="#9333ea" stroke-width="2.5" />
+        <circle cx="495" cy="435" r="4.5" fill="#ffffff" stroke="#9333ea" stroke-width="2.5" />
+        <circle cx="675" cy="580" r="4.5" fill="#ffffff" stroke="#9333ea" stroke-width="2.5" />
+
+        <!-- Западный переезд через ж/д (X=405, Y=268) -->
+        <rect x="395" y="259" width="20" height="18" rx="4" fill="#ffffff" stroke="#9333ea" stroke-width="2" />
+        <line x1="405" y1="259" x2="405" y2="277" stroke="#9333ea" stroke-width="3.5" />
+        <line x1="397" y1="268" x2="413" y2="268" stroke="#1e293b" stroke-width="2.5" />
+
+        <text x="327" y="180" font-size="9" font-weight="700" fill="#7e22ce" text-anchor="middle">Авт. №3 (Сквозной)</text>
+      </g>
+
+      <!-- 6. ОБНОВЛЕННЫЙ ПЕРЕСАДОЧНЫЙ УЗЕЛ ТПУ (ТЕПЕРЬ 100% ПАССАЖИРСКИЙ, БЕЗ ГРУЗОВОГО ТУПИКА!) -->
+      <g transform="translate(606, 250)">
+        <rect x="0" y="0" width="130" height="182" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+        <rect x="0" y="0" width="130" height="26" rx="8" fill="#0f172a" />
+        <text x="65" y="17" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">ТПУ / ВОКЗАЛ</text>
+
+        <rect x="8" y="34" width="114" height="36" rx="5" fill="#f1f5f9" stroke="#64748b" stroke-width="1" />
+        <text x="65" y="48" font-size="10" font-weight="700" fill="#1e293b" text-anchor="middle">1. Платформа ж/д</text>
+        <text x="65" y="61" font-size="8.5" fill="#475569" text-anchor="middle">Только пасс. поезда</text>
+
+        <rect x="8" y="77" width="114" height="38" rx="5" fill="#fff1f2" stroke="#fda4af" stroke-width="1" />
+        <text x="65" y="92" font-size="10" font-weight="700" fill="#e11d48" text-anchor="middle">2. Кольцо трамвая</text>
+        <text x="65" y="105" font-size="8.5" fill="#9f1239" text-anchor="middle">Свободное кольцо (2 пути)</text>
+
+        <rect x="8" y="122" width="114" height="50" rx="5" fill="#eff6ff" stroke="#93c5fd" stroke-width="1" />
+        <text x="65" y="137" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="middle">3. Перрон автобусов</text>
+        <text x="65" y="150" font-size="8.5" fill="#1e40af" text-anchor="middle">3 перрона (№1, №2, №3)</text>
+        <text x="65" y="162" font-size="8" fill="#475569" text-anchor="middle">+ свободный разворот</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- СХЕМА 2: ИСПРАВЛЕННЫЙ ЧЕРТЕЖ ТПУ В БЛОКАХ (БЕЗ БЛОКИРОВКИ КОЛЕЦ!) -->
+  <div class="section-header">
+    <h2>Исправленный чертёж ТПУ «Центральный вокзал» в блоках (96 × 64 блока)</h2>
+    <p>Грузовой путь ж/д и перегрузочная рампа вынесены за пределы вокзала (на станцию «Восточная-Товарная»). Благодаря этому <strong>привокзальная площадь, автобусный разворот и кольцо промтрамвая полностью изолированы друг от друга</strong> и никогда не блокируются грузовыми составами.</p>
+  </div>
+
+  <div class="map-wrapper">
+    <svg viewBox="0 0 1120 580" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="blockGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#cbd5e1" stroke-width="0.6" />
+        </pattern>
+      </defs>
+
+      <rect x="0" y="0" width="1120" height="580" fill="#f8fafc" />
+      <rect x="40" y="40" width="1040" height="480" fill="url(#blockGrid)" stroke="#94a3b8" stroke-width="1.5" />
+
+      <!-- Размерные линейки -->
+      <line x1="40" y1="22" x2="1080" y2="22" stroke="#0f172a" stroke-width="1.5" />
+      <rect x="455" y="11" width="210" height="20" rx="4" fill="#0f172a" />
+      <text x="560" y="25" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">ОБЩАЯ ДЛИНА УЗЛА: 96 БЛОКОВ</text>
+
+      <line x1="20" y1="40" x2="20" y2="520" stroke="#0f172a" stroke-width="1.5" />
+      <text x="14" y="280" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle" transform="rotate(-90 14 280)">ШИРИНА УЧАСТКА: 64 БЛОКА</text>
+
+      <!-- ЗОНА 1: ЧИСТО ПАССАЖИРСКАЯ Ж/Д СТАНЦИЯ (2 пути + 1 островная платформа) -->
+      <rect x="55" y="55" width="1010" height="130" rx="8" fill="#e2e8f0" fill-opacity="0.55" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4" />
+      <text x="72" y="75" font-size="12" font-weight="800" fill="#1e293b">ЗОНА 1: ПАССАЖИРСКАЯ СТАНЦИЯ Ж/Д (БЕЗ ГРУЗОВЫХ ТУПИКОВ)</text>
+
+      <line x1="40" y1="100" x2="1080" y2="100" stroke="#1e293b" stroke-width="7" />
+      <line x1="40" y1="100" x2="1080" y2="100" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 8" />
+      <text x="165" y="90" font-size="10" font-weight="700" fill="#1e293b">Путь №1: Сквозной ход (Заречье &rarr; Дубровка)</text>
+
+      <rect x="280" y="110" width="480" height="34" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="2" />
+      <text x="520" y="131" font-size="11.5" font-weight="800" fill="#0f172a" text-anchor="middle">ОСТРОВНАЯ ПЛАТФОРМА Ж/Д (48 × 5 блоков, высота +1 блок)</text>
+
+      <path d="M 180,100 L 230,154 L 810,154 L 860,100" fill="none" stroke="#1e293b" stroke-width="6" />
+      <path d="M 180,100 L 230,154 L 810,154 L 860,100" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="5 7" />
+      <text x="520" y="170" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">Путь №2: Встречный разъезд электричек (Дубровка &rarr; Заречье)</text>
+
+      <!-- ЗДАНИЕ ВОКЗАЛА -->
+      <rect x="335" y="198" width="370" height="64" rx="8" fill="#0f172a" stroke="#334155" stroke-width="2" />
+      <text x="520" y="222" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle">ВОКЗАЛ И КОНКОРС (36 × 8 блоков)</text>
+      <text x="520" y="240" font-size="10.5" fill="#cbd5e1" text-anchor="middle">Единый переход: слева выход к автобусам (№1, №2, №3), справа — к промтрамваю</text>
+
+      <!-- ЗОНА 2: СВОБОДНОЕ РАЗВОРОТНОЕ КОЛЬЦО ПРОМТРАМВАЯ (СПРАВА, НИКЕМ НЕ ПЕРЕСЕКАЕТСЯ!) -->
+      <rect x="575" y="276" width="490" height="230" rx="8" fill="#fff1f2" fill-opacity="0.65" stroke="#e11d48" stroke-width="1.2" stroke-dasharray="5 4" />
+      <text x="820" y="296" font-size="12" font-weight="800" fill="#be123c" text-anchor="middle">ЗОНА 2: СВОБОДНОЕ КОЛЬЦО ПРОМТРАМВАЯ (2 ПУТИ)</text>
+
+      <!-- Двухпутный подход с востока и полностью замкнутое кольцо без посторонних путей -->
+      <path d="M 1080,350 L 765,350 C 655,350 655,480 765,480 L 925,480 C 970,480 970,372 915,372 L 1080,372" 
+            fill="none" stroke="#e11d48" stroke-width="5.5" stroke-linecap="round" />
+
+      <!-- Платформа трамвая -->
+      <rect x="730" y="316" width="165" height="26" rx="4" fill="#fecdd3" stroke="#be123c" stroke-width="1.8" />
+      <text x="812" y="333" font-size="10" font-weight="800" fill="#881337" text-anchor="middle">Перрон трамвая (28 × 4 бл.)</text>
+
+      <text x="1015" y="340" font-size="9.5" font-weight="700" fill="#be123c" text-anchor="middle">&larr; Прибытие с АЭС</text>
+      <text x="1015" y="388" font-size="9.5" font-weight="700" fill="#be123c" text-anchor="middle">Отправление на АЭС &rarr;</text>
+
+      <circle cx="815" cy="418" r="32" fill="none" stroke="#e11d48" stroke-width="1" stroke-dasharray="3 3" />
+      <text x="815" y="414" font-size="10.5" font-weight="800" fill="#be123c" text-anchor="middle">Замкнутое кольцо</text>
+      <text x="815" y="428" font-size="9.5" fill="#9f1239" text-anchor="middle">R = 16–18 блоков (путь чист)</text>
+
+      <!-- ЗОНА 3: АВТОБУСНАЯ СТАНЦИЯ НА 3 МАРШРУТА (СЛЕВА, ПОЛНОСТЬЮ СВОБОДНЫЙ РАЗВОРОТ!) -->
+      <rect x="55" y="276" width="505" height="230" rx="8" fill="#eff6ff" fill-opacity="0.7" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="5 4" />
+      <text x="307" y="296" font-size="12" font-weight="800" fill="#1e40af" text-anchor="middle">ЗОНА 3: АВТОСТАНЦИЯ НА 3 МАРШРУТА (№1, №2, №3)</text>
+
+      <!-- Сквозной проезд и разворотное кольцо для автобусов -->
+      <path d="M 40,425 L 180,425 L 220,340 L 505,340 L 535,405 L 505,475 L 220,475 L 180,425" 
+            fill="none" stroke="#64748b" stroke-width="26" stroke-linejoin="round" />
+      <path d="M 40,425 L 180,425 L 220,340 L 505,340 L 535,405 L 505,475 L 220,475 L 180,425" 
+            fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6 6" stroke-linejoin="round" />
+
+      <!-- 3 отдельных перрона автобусов -->
+      <rect x="225" y="310" width="84" height="18" rx="3" fill="#2563eb" />
+      <text x="267" y="322" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">Перрон Авт. №1</text>
+
+      <rect x="320" y="310" width="84" height="18" rx="3" fill="#16a34a" />
+      <text x="362" y="322" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">Перрон Авт. №2</text>
+
+      <rect x="415" y="310" width="88" height="18" rx="3" fill="#9333ea" />
+      <text x="459" y="322" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">Перрон Авт. №3</text>
+
+      <!-- Островок отстоя -->
+      <rect x="245" y="384" width="230" height="48" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" />
+      <text x="360" y="404" font-size="10.5" font-weight="800" fill="#1e3a8a" text-anchor="middle">Островок отстоя автобусов</text>
+      <text x="360" y="419" font-size="9" fill="#1d4ed8" text-anchor="middle">Межрейсовая стоянка (3 места по 12×4 бл.)</text>
+      <text x="112" y="402" font-size="10" font-weight="700" fill="#1e293b" text-anchor="middle">&larr; В город</text>
+    </svg>
+  </div>
+
+  <!-- РАЗДЕЛ 3: ОПИСАНИЕ ИЗМЕНЕНИЙ И МАРШРУТА №3 -->
+  <div class="info-grid">
+    <div class="card">
+      <h3><span class="badge" style="background:#9333ea;">Новое</span> Сквозной автобус №3 (30 000 жителей)</h3>
+      <ul>
+        <li><strong>Зачем нужен в городе на 30 тыс.:</strong> При расширении города на запад появились новые точки притяжения — <em>Западный жилмассив</em>, <em>Университетский кампус</em> и <em>Стадион</em>.</li>
+        <li><strong>Трасса маршрута:</strong> <em>«Западный жилмассив (ул. Западная)»</em> &rarr; <em>«Стадион / Университет»</em> &rarr; <em>«Ратушная площадь»</em> &rarr; <em>«ТПУ / Центральный вокзал»</em> &rarr; конечная <em>«Южный квартал / Городское АТП»</em>.</li>
+        <li><strong>Как работает в ТПУ:</strong> Автобус №3 заходит на собственный 3-й перрон перед вокзалом, высаживает/забирает пассажиров и уходит дальше на юг города.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3><span class="badge" style="background:#d97706;">Развязка</span> Вынесенный грузовой терминал</h3>
+      <ul>
+        <li><strong>Проблема решена:</strong> Грузовой путь ж/д и грузовое ответвление промтрамвая полностью убраны с территории пассажирского вокзала.</li>
+        <li><strong>Станция «Восточная-Товарная»:</strong> Расположена на перегоне между городом и заводом. Грузовой поезд сворачивает туда до моста через реку, а грузовой трамвай заезжает с соседнего пути выделенки.</li>
+        <li><strong>Результат:</strong> Даже если на погрузке одновременно стоят длинный товарный состав и грузовой трамвай, пассажирские кольца автобусов и промтрамвая в ТПУ работают без малейших задержек.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <strong>Итог по архитектуре сети:</strong> Пассажирский контур (Вокзал + 3 автобусных перрона + кольцо промтрамвая) и грузовой контур («Восточная-Товарная» + тупик на элеватор + подъездной путь завода) теперь физически разведены по разным точкам карты.
+  </div>
+</div>
+
+<script>
+  function setLayer(layerName, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const layers = ['rail', 'tram', 'bus1', 'bus2', 'bus3'];
+    layers.forEach(l => {
+      const el = document.getElementById('layer-' + l);
+      if (!el) return;
+      if (layerName === 'all' || layerName === l) {
+        el.classList.remove('layer-dimmed');
+        el.classList.add('layer-normal');
+      } else {
+        el.classList.remove('layer-normal');
+        el.classList.add('layer-dimmed');
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
